@@ -40,12 +40,12 @@ app = Flask(__name__, template_folder='templates')
 CORS(app)
 
 # Config MinIO
-MINIO_ENDPOINT = "13.237.195.28:9000"
-MINIO_ACCESS_KEY = "bankuser"
-MINIO_SECRET_KEY = "BankPass123!"
-BUCKET_NAME = "nhom8"
-FOLDER_PATH = "crypto_prices/"
-FOLDER_PATH2 = "crypto_results/"
+MINIO_ENDPOINT = "???:9000"
+MINIO_ACCESS_KEY = ""
+MINIO_SECRET_KEY = ""
+BUCKET_NAME = ""
+FOLDER_PATH = ""
+FOLDER_PATH2 = "/"
 FILE_NAME = "market_data_top_200_coins.csv"
 METADATA_FILE_NAME = "crypto_metadata_details_top200.csv"
 DAILY_PRICES_FILE_NAME = "historical_daily_prices_binance.csv"
@@ -1515,4 +1515,5 @@ if __name__ == '__main__':
     print("🚀 Server starting on http://0.0.0.0:5000")
     print("=" * 70 + "\n")
     
+
     app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
