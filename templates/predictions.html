@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Prediction - CryptoVision Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ===== ROOT COLORS ===== */
+    :root{
+      --bg-primary: #0D1117;
+      --bg-secondary: #161B22;
+      --bg-tertiary: #1F2228;
+      --accent-green: #00FA9A;
+      --accent-blue: #00D4FF;
+      --accent-yellow: #FFD700;
+      --accent-red: #FF4D6D;
+      --text-primary: #E1E4E8;
+      --text-secondary: #8B949E;
+      --border-color: #30363D;
+
+      --chart-line: #00D4FF;
+      --chart-fill: rgba(0,212,255,0.05);
+      --chart-grid: rgba(0,212,255,0.15);
+      --chart-current: #FFD700;
+      --chart-pred-up: #00FA9A;
+      --chart-pred-down: #FF4D6D;
+      
+    }
+
+    body{
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar{
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-container{
+      max-width: 1920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      height: 64px;
+    }
+
+    .logo{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-yellow), #FCD535);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+
+    .logo-icon{
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-yellow), #FCD535);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .nav-menu{
+      display: flex;
+      gap: 30px;
+      list-style: none;
+    }
+
+    .nav-menu a{
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+
+    .nav-menu a:hover, .nav-menu a.active{
+      color: var(--text-primary);
+      background: rgba(0,212,255,0.1);
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-container{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .page-title{
+      font-size: 48px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--accent-green), #12D98D);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle{
+      color: var(--text-secondary);
+      font-size: 18px;
+      margin-bottom: 35px;
+      line-height: 1.5;
+    }
+
+    /* ===== SEARCH BAR ===== */
+    .search-container{
+      display: flex;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .search-input{
+      flex-grow: 1;
+      padding: 16px 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    .search-input:focus{
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px rgba(0,212,255,0.3);
+    }
+
+    .btn{
+      padding: 14px 32px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+
+    .btn-primary{
+      background: linear-gradient(135deg, var(--accent-green), #12D98D);
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover{ filter: brightness(1.1); }
+
+    /* ===== STATES (hidden by default) */
+    .loading-state, .empty-state, .error-state { 
+      display: none; 
+      color: var(--text-secondary); 
+      margin-bottom: 16px; 
+    }
+
+    /* ===== PREDICTION RESULT ===== */
+    .prediction-result{
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 30px;
+      display: none;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .coin-header{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 15px;
+    }
+
+    .coin-symbol { font-size: 36px; font-weight: 700; }
+    .coin-name { color: var(--text-secondary); font-size: 18px; }
+    
+    .current-price-container {
+      text-align: right;
+    }
+    
+    .current-price-label {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    .current-price { 
+      font-size: 40px; 
+      font-weight: 700; 
+      color: var(--accent-yellow);
+      transition: all 0.3s ease;
+    }
+
+    /* ===== PREDICTION + MODEL GRID ===== */
+    .prediction-details-grid{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 900px){
+      .prediction-details-grid{ grid-template-columns: 1fr; }
+    }
+
+    .model-comparison-box, .predictions-list{
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      width: 100%;
+    }
+
+    .model-title{
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comparison-table{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+
+    .comparison-table th, .comparison-table td{
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .comparison-table th { color: var(--text-secondary); }
+    .best-model-row { 
+      background: rgba(14,203,129,0.06); 
+      border-left: 4px solid var(--accent-green); 
+    }
+    .best-model-row td { 
+      color: var(--accent-green); 
+      font-weight: 700; 
+    }
+
+    /* ===== FORECAST CARD ===== */
+    .forecast-card{
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .forecast-label{ 
+      color: var(--text-secondary); 
+      font-size: 18px; 
+      margin-bottom: 10px; 
+    }
+    .forecast-price{ 
+      font-size: 40px; 
+      font-weight: 800; 
+      margin-bottom: 8px; 
+    }
+    .forecast-change{ 
+      font-size: 28px; 
+      font-weight: 700; 
+    }
+
+    /* ===== CHART ===== */
+    .chart-box{
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      padding: 20px;
+      grid-column: 1 / -1;
+      border: 1px solid var(--border-color);
+    }
+
+    .chart-container{ 
+      position: relative; 
+      height: 500px; 
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .main-container { padding: 20px 15px; }
+      .page-title { font-size: 36px; }
+      .page-subtitle { font-size: 16px; }
+      .search-container { flex-direction: column; }
+      .coin-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+      .current-price-container { text-align: left; }
+      .current-price-label { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="logo">
+        <div class="logo-icon">₿</div>
+        <span>CryptoVision Pro</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="/markets">Markets</a></li>
+        <li><a href="/signals">Signals</a></li>
+        <li><a href="/predictions" class="active">Predictions</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="main-container">
+    <h1 class="page-title">🤖 ML Price Prediction</h1>
+    <p class="page-subtitle">
+      Dự báo giá cryptocurrency sử dụng PySpark ML: So sánh 4 mô hình để tìm ra mô hình tốt nhất (Linear Regression, Decision Tree, Random Forest, Gradient Boosted Tree).
+    </p>
+
+    <div class="search-container">
+      <input type="text" id="searchInput" class="search-input" placeholder="Nhập mã Coin (VD: BTC, ETH, SOL)..." />
+      <button class="btn btn-primary" id="predictBtn">🔍 Dự báo</button>
+    </div>
+
+    <div id="loadingState" class="loading-state">🔄 Đang tải dữ liệu và dự báo mô hình...</div>
+    <div id="emptyState" class="empty-state">Nhập mã coin để xem dự báo.</div>
+    <div id="errorState" class="error-state">Lỗi khi dự báo! Vui lòng thử lại.</div>
+
+    <div id="predictionResult" class="prediction-result">
+      <div class="coin-header">
+        <div>
+          <div id="coinSymbol" class="coin-symbol"></div>
+          <div id="coinName" class="coin-name"></div>
+        </div>
+        <div class="current-price-container">
+          <div class="current-price-label">
+            <div class="live-dot"></div>
+            <span>Giá hiện tại (Live)</span>
+          </div>
+          <div id="currentPrice" class="current-price">$—</div>
+        </div>
+      </div>
+
+      <div class="prediction-details-grid">
+        <div class="model-comparison-box">
+          <div class="model-title">🧠 Mô hình tốt nhất (24h)</div>
+          <table id="modelComparisonTableShort" class="comparison-table">
+            <thead>
+              <tr><th>Mô hình</th><th>RMSE</th><th>R²</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p style="color: var(--text-secondary); font-size: 14px; margin-top: 10px;">
+            <span id="confidenceNote"></span>
+          </p>
+        </div>
+
+        <div class="predictions-list">
+          <div class="forecast-card">
+            <div class="forecast-label">Dự báo 24h (D+1)</div>
+            <div id="pred24h" class="forecast-price">$—</div>
+            <div id="changePct" class="forecast-change">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-container">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://13.237.195.28:5000';
+    let chartInstance = null;
+    let priceInterval = null;
+
+    function toggleStates(show) {
+      document.getElementById('predictionResult').style.display = show === 'result' ? 'flex' : 'none';
+      document.getElementById('loadingState').style.display = show === 'loading' ? 'block' : 'none';
+      document.getElementById('emptyState').style.display = show === 'empty' ? 'block' : 'none';
+      document.getElementById('errorState').style.display = show === 'error' ? 'block' : 'none';
+    }
+
+    const modelNameMap = {
+      "LR": " Linear Regression (LR)",
+      "DT": " Decision Tree Regressor (DT)",
+      "RF": " Random Forest Regressor (RF)",
+      "GBT": " Gradient Boosted Trees (GBT)"
+    };
+
+    function renderModelComparison(metrics, best) {
+      const tbody = document.querySelector('#modelComparisonTableShort tbody');
+      tbody.innerHTML = '';
+      if (!metrics || !best || !metrics[best]) return;
+      const m = metrics[best];
+      const row = tbody.insertRow();
+      row.className = 'best-model-row';
+      row.insertCell().textContent = modelNameMap[best] || best;
+      row.insertCell().textContent = (typeof m.RMSE === 'number') ? m.RMSE.toFixed(4) : String(m.RMSE);
+      row.insertCell().textContent = (typeof m.R2 === 'number') ? m.R2.toFixed(4) : String(m.R2);
+    }
+
+    function renderChart(chartData,predictionPrice){
+      if(chartInstance) chartInstance.destroy();
+      const hist=chartData.filter(d=>!d.is_prediction);
+      const pred=chartData.find(d=>d.is_prediction);
+      const labels=[...hist.map(d=>d.date),pred.date];
+      const prices=[...hist.map(d=>d.price),pred.price];
+      const isUp=predictionPrice>=prices[prices.length-2];
+      const ctx=document.getElementById('priceChart').getContext('2d');
+      chartInstance=new Chart(ctx,{
+        type:'line',
+        data:{labels,datasets:[{
+          label:'Giá (USD)',
+          data:prices,
+          borderColor:'#00D4FF',
+          backgroundColor:'rgba(0,212,255,0.05)',
+          borderWidth:3,
+          pointRadius:[...new Array(hist.length-1).fill(3),8,12],
+          pointBackgroundColor:[...new Array(hist.length-1).fill('#00D4FF'),'#FFD700',isUp?'#00FA9A':'#FF4D6D'],
+          pointBorderColor:'#FFFFFF',
+          pointBorderWidth:2,
+          fill:true,
+          tension:0.3,
+          segment:{
+            borderColor:c=>c.p0DataIndex===hist.length-1?(isUp?'#00FA9A':'#FF4D6D'):'#00D4FF',
+            borderDash:c=>c.p0DataIndex===hist.length-1?[10,5]:[],
+            borderWidth:c=>c.p0DataIndex===hist.length-1?4:3
+          }
+        }]},
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{
+            legend:{display:false},
+            title:{display:true,text:'Lịch sử giá & Dự báo D+1',color:'#FFF',font:{size:24,weight:'bold'}},
+            tooltip:{backgroundColor:'rgba(0,0,0,0.85)',titleColor:'#00D4FF',bodyColor:'#FFF'}
+          },
+          scales:{
+            x:{ticks:{color:'#B0B0B0'},grid:{color:'rgba(0,212,255,0.15)'}},
+            y:{ticks:{color:'#B0B0B0',callback:v=>v>=1000?'$'+(v/1000)+'K':'$'+v},grid:{color:'rgba(0,212,255,0.15)'}}
+          }
+        }
+      });
+    }
+
+    // Lấy giá real-time từ API (cập nhật mỗi 3s)
+    async function loadLivePrice(symbol) {
+      const priceElement = document.getElementById('currentPrice');
+      if (!symbol) return;
+      
+      try {
+        const res = await fetch(`${API_BASE}/api/crypto-data/live/${symbol}`);
+        const data = await res.json();
+        
+        if (data && data.success && data.coin) {
+          const coin = data.coin;
+          const price = coin.price;
+          const fractionalDigits = (price < 1) ? 6 : ((price < 100) ? 4 : 2);
+          const formattedPrice = '$' + price.toLocaleString('en-US', {
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: fractionalDigits
+          });
+          priceElement.textContent = formattedPrice;
+          
+          // Thêm hiệu ứng nhấp nháy nhẹ khi cập nhật giá
+          priceElement.style.transform = 'scale(1.05)';
+          setTimeout(() => {
+            priceElement.style.transform = 'scale(1)';
+          }, 300);
+        } else {
+          priceElement.textContent = '$—';
+        }
+      } catch (err) {
+        console.error('Lỗi tải giá Live:', err);
+        priceElement.textContent = 'Lỗi!';
+      }
+    }
+
+    // HÀM CHÍNH: Tải dữ liệu dự báo và thiết lập cập nhật giá Live
+    async function loadPredictions() {
+      const symbol = document.getElementById('searchInput').value.trim().toUpperCase();
+      if (!symbol) return toggleStates('empty');
+
+      // Clear old interval
+      if (priceInterval) {
+        clearInterval(priceInterval);
+        priceInterval = null;
+      }
+
+      toggleStates('loading');
+
+      // Placeholder current price khi load
+      document.getElementById('currentPrice').textContent = '$—';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/predictions/${symbol}`);
+        const data = await res.json();
+
+        if (!data || !data.success) {
+          throw new Error((data && data.message) ? data.message : 'Unknown error from API');
+        }
+
+        const p = data.prediction;
+
+        // Defensive checks
+        document.getElementById('coinSymbol').textContent = p.symbol || symbol;
+        document.getElementById('coinName').textContent = p.name || '';
+
+        // First live price load
+        await loadLivePrice(symbol);
+
+        // Set live price interval every 3 seconds
+        priceInterval = setInterval(() => loadLivePrice(symbol), 3000);
+
+        const color = (p.change_direction === 'up') ? 'var(--accent-green)' :
+                      (p.change_direction === 'down') ? 'var(--accent-red)' : 'var(--accent-yellow)';
+        const arrow = (p.change_direction === 'up') ? '▲' :
+                      (p.change_direction === 'down') ? '▼' : '➜';
+
+        // Formatted fallbacks
+        document.getElementById('pred24h').textContent = p.prediction_24h_formatted || (p.prediction_24h ? ('$' + Number(p.prediction_24h).toLocaleString()) : '$—');
+        document.getElementById('pred24h').style.color = color;
+
+        const changePct = (typeof p.change_pct === 'number') ? p.change_pct : (p.change_pct ? Number(p.change_pct) : NaN);
+        document.getElementById('changePct').textContent = (isNaN(changePct) ? '—' : `${arrow} ${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%`);
+        document.getElementById('changePct').style.color = color;
+
+        document.getElementById('confidenceNote').textContent = p.confidence_note || '';
+
+        // Render chart and models (defensive)
+        renderChart(Array.isArray(p.chart_data_raw) ? p.chart_data_raw : [], p.prediction_24h);
+        renderModelComparison((p.model_selection && p.model_selection.metrics) ? p.model_selection.metrics : {}, (p.model_selection && p.model_selection.best_model) ? p.model_selection.best_model : null);
+
+        toggleStates('result');
+      } catch (err) {
+        console.error(err);
+        document.getElementById('errorState').textContent = `Lỗi khi dự báo! Vui lòng kiểm tra lại mã coin và trạng thái Server (${err.message || err})`;
+        toggleStates('error');
+      }
+    }
+
+    // Events
+    document.getElementById('predictBtn').addEventListener('click', loadPredictions);
+    document.getElementById('searchInput').addEventListener('keypress', e => { 
+      if (e.key === 'Enter') loadPredictions(); 
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      toggleStates('empty');
+      
+      // Cleanup interval on page unload
+      window.addEventListener('beforeunload', () => {
+        if (priceInterval) {
+          clearInterval(priceInterval);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

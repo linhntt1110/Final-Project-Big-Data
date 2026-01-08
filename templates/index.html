@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoVision Pro - Advanced Trading Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0B0E11;
+            color: #EAECEF;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #161A1E;
+            border-bottom: 1px solid #2B3139;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: #848E9C;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover {
+            color: #EAECEF;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 100px 30px;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 50%, #3861FB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: #848E9C;
+            margin-bottom: 50px;
+            line-height: 1.6;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(240, 185, 11, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #3861FB;
+            color: #3861FB;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(56, 97, 251, 0.1);
+        }
+
+        /* Features */
+        .features {
+            padding: 80px 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            background: #161A1E;
+            border: 1px solid #2B3139;
+            border-radius: 16px;
+            padding: 40px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            border-color: #F0B90B;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(240, 185, 11, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .feature-desc {
+            color: #848E9C;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* Stats */
+        .stats {
+            padding: 80px 30px;
+            background: #161A1E;
+            border-top: 1px solid #2B3139;
+            border-bottom: 1px solid #2B3139;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #848E9C;
+            font-size: 16px;
+        }
+
+        /* Tech Stack */
+        .tech-stack {
+            padding: 80px 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .tech-badge {
+            padding: 12px 24px;
+            background: rgba(56, 97, 251, 0.15);
+            border: 1px solid rgba(56, 97, 251, 0.3);
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #848E9C;
+            font-size: 14px;
+            border-top: 1px solid #2B3139;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">₿</div>
+                <span>CryptoVision Pro</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="/markets">Markets</a></li>
+                <li><a href="/predictions">Predictions</a></li>
+                <li><a href="/signals">Signals</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="floating">
+            <h1 class="hero-title">CRYPTOCURRENCY PRICE ANALYSIS AND FORECASTING SYSTEM USING BIG DATA</h1>
+        </div>
+        <p class="hero-subtitle">
+            Real-time market data and price predictions for smarter trading decisions.<br>
+            Analyze 200+ cryptocurrencies with powerful tools and live charts.
+        </p>
+        <div class="cta-buttons">
+            <a href="/markets" class="btn btn-primary">View Markets</a>
+            <a href="/predictions" class="btn btn-secondary">See Predictions</a>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h2 style="font-size: 42px; margin-bottom: 15px;">Key Features</h2>
+            <p style="color: #848E9C; font-size: 18px;">Everything you need to track and trade crypto</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" onclick="location.href='/markets'">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">Live Market Data</h3>
+                <p class="feature-desc">
+                    Track prices, market cap, and trading volume for 200+ cryptocurrencies. 
+                    Data updates every 5 seconds with real-time charts and historical trends.
+                </p>
+            </div>
+
+            <div class="feature-card" onclick="location.href='/predictions'">
+                <div class="feature-icon">📈</div>
+                <h3 class="feature-title">Price Predictions</h3>
+                <p class="feature-desc">
+                    Machine learning models analyze historical data to forecast future prices. 
+                    Get 24-hour, 7-day, and 30-day predictions for popular coins.
+                </p>
+            </div>
+
+            <div class="feature-card" onclick="location.href='/signals'">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Trading Signals</h3>
+                <p class="feature-desc">
+                    Technical indicators like RSI, MACD, and Bollinger Bands generate buy/sell signals. 
+                    Confidence scores help you make informed trading decisions.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🕯️</div>
+                <h3 class="feature-title">Candlestick Charts</h3>
+                <p class="feature-desc">
+                    Professional 1-minute candlestick charts for BTC, ETH, BNB, SOL, and TRX. 
+                    Monitor price action and identify patterns with interactive visuals.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-number">200+</div>
+                <div class="stat-label">Cryptocurrencies</div>
+            </div>
+            <div>
+                <div class="stat-number">500K+</div>
+                <div class="stat-label">Data Points</div>
+            </div>
+            <div>
+                <div class="stat-number">5s</div>
+                <div class="stat-label">Update Interval</div>
+            </div>
+            <div>
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Live Monitoring</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="tech-stack">
+        <h2 style="font-size: 42px; margin-bottom: 15px;">Technology Stack</h2>
+        <p style="color: #848E9C; font-size: 18px; margin-bottom: 40px;">
+            Built with industry-standard tools and frameworks
+        </p>
+
+        <div class="tech-grid">
+            <div class="tech-badge">Python Flask</div>
+            <div class="tech-badge">Apache Spark</div>
+            <div class="tech-badge">MinIO Storage</div>
+            <div class="tech-badge">Plotly Charts</div>
+            <div class="tech-badge">Pandas Analysis</div>
+            <div class="tech-badge">Machine Learning</div>
+            <div class="tech-badge">RESTful API</div>
+            <div class="tech-badge">Real-time Updates</div>
+        </div>
+
+        <div style="margin-top: 60px;">
+            <a href="/markets" class="btn btn-primary" style="font-size: 18px; padding: 18px 50px;">
+                Start Trading
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2025 CryptoVision Pro | Built by NHOM 8 - University of Economics and Law<br>
+        Crypto trading platform with real-time data and price predictions
+    </footer>
+</body>
+</html>

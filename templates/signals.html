@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Signals - CryptoVision Pro (≥50% Confidence)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0B0E11;
+            color: #EAECEF;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: #161A1E;
+            border-bottom: 1px solid #2B3139;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: #848E9C;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: #EAECEF;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 50%, #3861FB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            font-size: 18px;
+            color: #848E9C;
+            margin-bottom: 30px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #161A1E;
+            border: 1px solid #2B3139;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #848E9C;
+        }
+
+        .signals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .signal-card {
+            background: #161A1E;
+            border: 1px solid #2B3139;
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(240, 185, 11, 0.15);
+        }
+
+        .signal-card.buy-signal {
+            border-left: 4px solid #0ECB81;
+        }
+
+        .signal-card.sell-signal {
+            border-left: 4px solid #F6465D;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .coin-symbol {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .coin-name {
+            font-size: 14px;
+            color: #848E9C;
+        }
+
+        .signal-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .signal-badge.buy {
+            background: rgba(14, 203, 129, 0.2);
+            color: #0ECB81;
+        }
+
+        .signal-badge.sell {
+            background: rgba(246, 70, 93, 0.2);
+            color: #F6465D;
+        }
+
+        .confidence-bar-container {
+            margin-bottom: 20px;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #2B3139;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-fill.buy {
+            background: linear-gradient(90deg, #0ECB81, #26E8A0);
+        }
+
+        .confidence-fill.sell {
+            background: linear-gradient(90deg, #F6465D, #FF7A8A);
+        }
+
+        .indicator-summary {
+            background: #0B0E11;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #848E9C;
+        }
+        
+        .indicator-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .indicator-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #161A1E;
+            border: 1px solid #2B3139;
+            margin: 3% auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 80%;
+            max-width: 1000px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            color: #848E9C;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover, .close-btn:focus {
+            color: #EAECEF;
+        }
+
+        .modal-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modal-signal-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .explanation-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #0B0E11;
+            border-radius: 12px;
+            line-height: 1.8;
+        }
+
+        .explanation-section h3 {
+            font-size: 20px;
+            color: #F0B90B;
+            margin-bottom: 15px;
+            margin-top: 20px;
+            border-bottom: 2px solid #2B3139;
+            padding-bottom: 10px;
+        }
+
+        .explanation-section h4 {
+            font-size: 16px;
+            color: #0ECB81;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .explanation-section p, .explanation-section li {
+            margin-bottom: 10px;
+            line-height: 1.7;
+            color: #EAECEF;
+        }
+
+        .explanation-section strong {
+            color: #F0B90B;
+        }
+
+        .indicator-details-grid {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .indicator-detail-item {
+            background: #0B0E11;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid #F0B90B;
+        }
+
+        .indicator-label {
+            color: #848E9C;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .indicator-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .bullish-value {
+            color: #0ECB81;
+        }
+
+        .bearish-value {
+            color: #F6465D;
+        }
+
+        .neutral-value {
+            color: #848E9C;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #848E9C;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #2B3139;
+            border-top-color: #F0B90B;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 24px;
+            background: #161A1E;
+            border: 1px solid #2B3139;
+            border-radius: 8px;
+            color: #848E9C;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            border-color: #F0B90B;
+            color: #EAECEF;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #F0B90B 0%, #FCD535 100%);
+            border-color: #F0B90B;
+            color: #161A1E;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .signals-grid { grid-template-columns: 1fr; }
+            .modal-content { width: 95%; margin: 10% auto; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">🔥</div>
+                CryptoVision Pro
+            </a>
+            <ul class="nav-menu">
+                <li><a href="/markets">Markets</a></li>
+                <li><a href="/signals">Signals</a></li>
+                <li><a href="/predictions">Predictions</a></li>            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="page-header">
+            <h1 class="page-title">AI Trading Signals (≥50% Confidence)</h1>
+            <p class="page-subtitle">5 chỉ báo kỹ thuật: RSI (30/70), MACD, EMA Cross, Bollinger Bands, SMA20</p>
+            <p id="lastUpdate" style="font-size: 14px; color: #F0B90B; font-weight: 600;">Loading...</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSignals">--</div>
+                <div class="stat-label">Tổng Tín Hiệu</div>
+            </div>
+            <div class="stat-card" style="border: 1px solid #0ECB81;">
+                <div class="stat-value" style="color: #0ECB81;" id="buySignals">--</div>
+                <div class="stat-label">Tín Hiệu MUA (BUY)</div>
+            </div>
+            <div class="stat-card" style="border: 1px solid #F6465D;">
+                <div class="stat-value" style="color: #F6465D;" id="sellSignals">--</div>
+                <div class="stat-label">Tín Hiệu BÁN (SELL)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgConfidence">--</div>
+                <div class="stat-label">Độ Tin Cậy Trung Bình</div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">Tất Cả</button>
+            <button class="filter-btn" data-filter="buy">Chỉ MUA</button>
+            <button class="filter-btn" data-filter="sell">Chỉ BÁN</button>
+            <button class="filter-btn" data-filter="high">Tin Cậy Cao (≥70%)</button>
+        </div>
+
+        <div id="loadingState" class="loading">
+            <div class="spinner"></div>
+            <div>Đang tải tín hiệu giao dịch...</div>
+        </div>
+
+        <div id="signalsGrid" class="signals-grid" style="display: none;"></div>
+    </div>
+    
+    <div id="signalModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div style="font-size: 16px; color: #848E9C; margin-bottom: 20px;">
+                <span id="modalSymbol"></span> - <span id="modalName"></span>
+                <span id="modalSignalBadge" class="modal-signal-badge"></span>
+                <span id="modalConfidence" style="font-weight: 600; margin-left: 15px;"></span>
+            </div>
+
+            <div class="explanation-section" id="modalExplanation"></div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="font-size: 20px; color: #F0B90B; margin-bottom: 15px; border-bottom: 2px solid #2B3139; padding-bottom: 10px;">Chi tiết Chỉ báo Kỹ thuật</h3>
+                <div class="indicator-details-grid" id="modalIndicatorDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allSignals = [];
+        let currentFilter = 'all';
+
+        async function fetchSignals() {
+            try {
+                const response = await fetch('/api/signals/all');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allSignals = Object.values(data.signals);
+                    updateStats();
+                    displaySignals();
+                    
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('signalsGrid').style.display = 'grid';
+                    document.getElementById('lastUpdate').textContent = 
+                        `Cập nhật: ${data.timestamp} | Ngưỡng: ≥${data.confidence_threshold}% | Auto 60s`;
+                } else {
+                    showError('Failed to load signals');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Error connecting to server');
+            }
+        }
+
+        function updateStats() {
+            const buyCount = allSignals.filter(s => s.signal === 'BUY').length;
+            const sellCount = allSignals.filter(s => s.signal === 'SELL').length;
+            const totalSignals = allSignals.length;
+            const totalConfidence = allSignals.reduce((sum, s) => sum + s.confidence, 0);
+            const avgConf = totalSignals > 0 ? Math.round(totalConfidence / totalSignals) : 0;
+
+            document.getElementById('buySignals').textContent = buyCount;
+            document.getElementById('sellSignals').textContent = sellCount;
+            document.getElementById('totalSignals').textContent = totalSignals;
+            document.getElementById('avgConfidence').textContent = avgConf + '%';
+        }
+
+        function displaySignals() {
+            const grid = document.getElementById('signalsGrid');
+            let filtered = allSignals;
+
+            if (currentFilter === 'buy') {
+                filtered = allSignals.filter(s => s.signal === 'BUY');
+            } else if (currentFilter === 'sell') {
+                filtered = allSignals.filter(s => s.signal === 'SELL');
+            } else if (currentFilter === 'high') {
+                filtered = allSignals.filter(s => s.confidence >= 70);
+            }
+            
+            grid.innerHTML = filtered.map(signal => createSignalCard(signal)).join('');
+
+            document.querySelectorAll('.signal-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const coinSymbol = this.getAttribute('data-coin-symbol');
+                    const signal = allSignals.find(s => s.symbol === coinSymbol);
+                    if (signal) openModal(signal);
+                });
+            });
+        }
+
+        function createSignalCard(signal) {
+            const badgeClass = signal.signal.toLowerCase();
+            const ind = signal.indicators;
+            const indSignals = ind.indicator_signals || {};
+
+            function getColorClass(indSignal) {
+                if (indSignal === 'BUY') return 'bullish-value';
+                if (indSignal === 'SELL') return 'bearish-value';
+                return 'neutral-value';
+            }
+
+            return `
+                <div class="signal-card ${badgeClass}-signal" data-coin-symbol="${signal.symbol}">
+                    <div class="card-header">
+                        <div class="coin-info">
+                            <div>
+                                <div class="coin-symbol">${signal.symbol}</div>
+                                <div class="coin-name">${signal.name}</div>
+                            </div>
+                        </div>
+                        <div class="signal-badge ${badgeClass}">${signal.signal}</div>
+                    </div>
+                    <div class="confidence-bar-container">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span style="font-size: 13px; color: #848E9C;">
+                                Độ Tin Cậy
+                            </span>
+                            <span style="font-size: 13px; font-weight: 600;">
+                                ${signal.confidence}%
+                            </span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill ${badgeClass}" style="width: ${signal.confidence}%;"></div>
+                        </div>
+                    </div>
+                    <div class="indicator-summary">
+                        <div class="indicator-row">
+                            <span>RSI:</span>
+                            <span class="${getColorClass(indSignals.RSI)}">${ind.rsi.toFixed(1)} (${indSignals.RSI})</span>
+                        </div>
+                        <div class="indicator-row">
+                            <span>MACD Hist:</span>
+                            <span class="${getColorClass(indSignals.MACD)}">${ind.macd_hist.toFixed(4)} (${indSignals.MACD})</span>
+                        </div>
+                        <div class="indicator-row">
+                            <span>EMA 12/26:</span>
+                            <span class="${getColorClass(indSignals.EMA)}">${ind.ema12.toFixed(2)}/${ind.ema26.toFixed(2)} (${indSignals.EMA})</span>
+                        </div>
+                        <div class="indicator-row">
+                            <span>BB:</span>
+                            <span class="${getColorClass(indSignals.Bollinger)}">${ind.bb_lower.toFixed(2)}-${ind.bb_upper.toFixed(2)} (${indSignals.Bollinger})</span>
+                        </div>
+                        <div class="indicator-row">
+                            <span>SMA20:</span>
+                            <span class="${getColorClass(indSignals.SMA20)}">${ind.sma20.toFixed(2)} (${indSignals.SMA20})</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openModal(signal) {
+            const modal = document.getElementById('signalModal');
+            const ind = signal.indicators;
+            const indSignals = ind.indicator_signals || {};
+            
+            const explanationHTML = signal.explanation
+                .replace(/### (.*)/g, '<h3>$1</h3>')
+                .replace(/#### (.*)/g, '<h4>$1</h4>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/• /g, '<br/>• ')
+                .replace(/\n/g, '<br/>');
+
+            document.getElementById('modalTitle').textContent = `Tín Hiệu ${signal.signal} - ${signal.symbol}`;
+            document.getElementById('modalSymbol').textContent = signal.symbol;
+            document.getElementById('modalName').textContent = signal.name;
+            document.getElementById('modalSignalBadge').textContent = signal.signal;
+            document.getElementById('modalSignalBadge').className = `modal-signal-badge ${signal.signal.toLowerCase()}`;
+            document.getElementById('modalConfidence').textContent = `${signal.confidence}% Confidence`;
+            
+            document.getElementById('modalExplanation').innerHTML = explanationHTML;
+            
+            function getColorClass(indSignal) {
+                if (indSignal === 'BUY') return 'bullish-value';
+                if (indSignal === 'SELL') return 'bearish-value';
+                return 'neutral-value';
+            }
+
+            const detailsHtml = `
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">RSI</div>
+                    <div class="indicator-value ${getColorClass(indSignals.RSI)}">${ind.rsi.toFixed(2)} (${indSignals.RSI})</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">MACD</div>
+                    <div class="indicator-value ${getColorClass(indSignals.MACD)}">${ind.macd.toFixed(4)}</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">MACD Histogram</div>
+                    <div class="indicator-value ${getColorClass(indSignals.MACD)}">${ind.macd_hist.toFixed(4)} (${indSignals.MACD})</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">EMA 12</div>
+                    <div class="indicator-value ${getColorClass(indSignals.EMA)}">${ind.ema12.toFixed(2)}</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">EMA 26</div>
+                    <div class="indicator-value ${getColorClass(indSignals.EMA)}">${ind.ema26.toFixed(2)} (${indSignals.EMA})</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">BB Upper</div>
+                    <div class="indicator-value ${getColorClass(indSignals.Bollinger)}">${ind.bb_upper.toFixed(2)}</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">BB Lower</div>
+                    <div class="indicator-value ${getColorClass(indSignals.Bollinger)}">${ind.bb_lower.toFixed(2)} (${indSignals.Bollinger})</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">SMA 20</div>
+                    <div class="indicator-value ${getColorClass(indSignals.SMA20)}">${ind.sma20.toFixed(2)} (${indSignals.SMA20})</div>
+                </div>
+                <div class="indicator-detail-item">
+                    <div class="indicator-label">Current Price</div>
+                    <div class="indicator-value">${ind.price.toFixed(2)}</div>
+                </div>
+            `;
+            
+            document.getElementById('modalIndicatorDetails').innerHTML = detailsHtml;
+
+            modal.style.display = "block";
+        }
+
+        function showError(message) {
+            const loading = document.getElementById('loadingState');
+            loading.innerHTML = `
+                <div style="color: #F6465D; font-size: 18px; font-weight: 600;">
+                    ⚠️ ${message}
+                </div>
+                <button onclick="location.reload()" 
+                        style="margin-top: 20px; padding: 12px 30px; background: #F0B90B; 
+                               border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    Retry
+                </button>
+            `;
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelector('.filter-btn.active')?.classList.remove('active');
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                displaySignals();
+            });
+        });
+
+        const modal = document.getElementById('signalModal');
+        const closeBtn = document.querySelector('.close-btn');
+
+        closeBtn.onclick = () => modal.style.display = "none";
+        window.onclick = (e) => { if (e.target == modal) modal.style.display = "none"; }
+
+        fetchSignals();
+        setInterval(fetchSignals, 60000); // Auto-refresh every 60 seconds
+    </script>
+</body>
+</html>

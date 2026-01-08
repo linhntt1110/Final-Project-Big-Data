@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markets - CryptoVision Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <style>
+        /* CSS Variables */
+        :root {
+            --bg-primary: #0B0E11;
+            --bg-secondary: #161A1E;
+            --bg-tertiary: #1E2329;
+            --accent-green: #0ECB81;
+            --accent-red: #F6465D;
+            --accent-blue: #3861FB;
+            --accent-yellow: #F0B90B;
+            --text-primary: #EAECEF;
+            --text-secondary: #848E9C;
+            --border-color: #2B3139;
+        }
+
+        /* Base Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        a { text-decoration: none; }
+
+        /* Navbar */
+        .navbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1920px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, #FCD535 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, #FCD535 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--bg-primary);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .nav-menu a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-menu a.active {
+            color: var(--text-primary);
+        }
+
+        .nav-menu a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-blue);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Market Banner */
+        .market-banner {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border-radius: 12px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .banner-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .banner-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .banner-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .banner-change {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .positive { color: var(--accent-green); }
+        .negative { color: var(--accent-red); }
+
+        /* Card */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Crypto Grid */
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        /* Card cho từng coin */
+        .crypto-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .crypto-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Highlight card được thêm từ Search */
+        .crypto-card.new-search-card {
+             border-color: var(--accent-yellow);
+        }
+
+
+        .crypto-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .crypto-symbol {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .crypto-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .crypto-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, #5B7CFF 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary); 
+        }
+
+        .crypto-price {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .crypto-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .crypto-change.positive {
+            background: rgba(14, 203, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        .crypto-change.negative {
+            background: rgba(246, 70, 93, 0.15);
+            color: var(--accent-red);
+        }
+
+        .crypto-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Charts */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px; 
+            overflow: hidden;
+        }
+
+        .chart-container.large {
+            height: 350px;
+        }
+        
+        /* Coin Button Styles */
+        .coin-selector-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; 
+        }
+        
+        .coin-search-bar {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        #coinSelector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            overflow-x: auto;
+            padding-bottom: 5px; 
+            max-width: 100%; 
+        }
+        
+        .coin-button {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-weight: 600;
+            flex-shrink: 0; 
+        }
+
+        .coin-button:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        .coin-button.active {
+            background: var(--accent-blue);
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        /* Search Input Styles */
+        #coinSearchInput {
+            flex-grow: 1; 
+            padding: 8px 12px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 6px; 
+            background: var(--bg-tertiary); 
+            color: var(--text-primary); 
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        #coinSearchInput::placeholder {
+            color: var(--text-secondary);
+        }
+
+        #coinSearchInput:focus {
+            border-color: var(--accent-yellow);
+            outline: none;
+        }
+        
+        #searchButton {
+            background: var(--accent-yellow); 
+            color: var(--bg-primary); 
+            border-color: var(--accent-yellow);
+            font-weight: 700;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            grid-column: 1 / -1;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Điều chỉnh Placeholder */
+        .chart-placeholder {
+            width: 100%; 
+            height: 100%; 
+            background-color: var(--bg-secondary); 
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            flex-direction: column;
+            gap: 10px;
+            
+            position: absolute; 
+            top: 0;
+            left: 0;
+            z-index: 3; 
+        }
+
+        /* Quy tắc quan trọng cho Plotly target */
+        #plotlyCoinChart {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: var(--bg-secondary); 
+            z-index: 2; 
+        }
+        
+        /* POP-UP */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.8); 
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: var(--bg-primary);
+            margin: 5% auto; 
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 80%; 
+            max-width: 800px;
+            box-shadow: 0 4px 100px rgba(0, 180, 255, 0.1);
+            position: relative;
+            animation: fadeIn 0.3s;
+            max-height: 80vh; 
+            overflow-y: auto; 
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-button {
+            color: var(--text-secondary);
+            float: right;
+            font-size: 36px;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--accent-red);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        
+        .modal-header img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: contain;
+            background-color: #2B3139;
+            border: 1px solid var(--border-color);
+        }
+        
+        .modal-header h2 {
+            font-size: 2em;
+            font-weight: 700;
+        }
+        
+        .modal-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px 30px; 
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        
+        .modal-details p {
+            color: var(--text-secondary);
+            font-size: 1em;
+            flex-shrink: 0; 
+        }
+        
+        .modal-details strong {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        
+        .modal-details a {
+            color: var(--accent-blue);
+            text-decoration: underline;
+        }
+        
+        .modal-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            max-height: none; 
+            overflow-y: visible;
+        }
+        
+        .modal-section strong {
+            display: block;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+        
+        .modal-description-text {
+            font-size: 1em;
+            line-height: 1.6;
+            color: var(--text-primary);
+            white-space: pre-wrap; 
+            max-height: none; 
+            overflow-y: visible;
+        }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 15px; }
+            .navbar-container { padding: 0 15px; }
+            .crypto-grid { grid-template-columns: 1fr; }
+            .chart-grid { grid-template-columns: 1fr; }
+            .card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .coin-selector-container { gap: 10px; }
+            .coin-search-bar { flex-direction: column; }
+            #searchButton { margin-top: 5px; }
+            .market-banner { gap: 20px; padding: 20px; }
+            .banner-value { font-size: 24px; }
+            .modal-content { margin: 20% auto; width: 95%; }
+            .modal-details { grid-template-columns: 1fr; gap: 10px; }
+            .modal-header h2 { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="logo">
+                <div class="logo-icon">₿</div>
+                <span>CryptoVision Pro</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="/markets" class="active">Markets</a></li>
+                <li><a href="/signals">Signals</a></li>
+                <li><a href="/predictions">Predictions</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="market-banner">
+            <div class="banner-stat">
+                <div class="banner-label">Total Market Cap</div>
+                <div class="banner-value">$2.1T</div>
+                <div class="banner-change positive">↗ +2.4%</div>
+            </div>
+            <div class="banner-stat">
+                <div class="banner-label">24h Volume</div>
+                <div class="banner-value">$89.5B</div>
+                <div class="banner-change positive">↗ +5.2%</div>
+            </div>
+            <div class="banner-stat">
+                <div class="banner-label">Active Cryptos</div>
+                <div class="banner-value" id="totalCoins">...</div>
+                <div class="banner-change" style="color: var(--text-secondary);">Real-time</div>
+            </div>
+            <div class="banner-stat">
+                <div class="banner-label">BTC Dominance</div>
+                <div class="banner-value">48.2%</div>
+                <div class="banner-change negative">↘ -0.3%</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📊 Live Market Data (Top Coins / Search Result)</h2>
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>Updated: <span id="lastUpdate">--:--:--</span></span>
+                </div>
+            </div>
+            
+            <div class="coin-search-bar" style="margin-bottom: 20px;">
+                <input type="text" id="coinSearchInput" placeholder="Enter Coin Symbol (e.g., BTC, LINK) or Coin ID (e.g., bitcoin) to view live data" />
+                <button class="coin-button" id="searchButton" style="background: var(--accent-yellow); color: var(--bg-primary); border-color: var(--accent-yellow); font-weight: 700;">Search Live</button>
+            </div>
+            
+            <div class="crypto-grid" id="cryptoGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="color: var(--text-secondary);">Loading data from API server...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            
+            <div class="card">
+                <h3 class="card-title">💹 Market Cap Comparison (Python Generated)</h3>
+                <div class="chart-container"> <img id="comparisonChart" src="" alt="Market Cap Comparison Chart" style="width: 100%; height: 100%; object-fit: contain; display: none;">
+                    <div id="comparisonChartPlaceholder" class="chart-placeholder">Loading chart...</div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 12px; margin-top: 10px; text-align: center;">
+                    ✓ All charts generated server-side using Python (matplotlib + seaborn)
+                </p>
+            </div>
+            <div class="card">
+                <h3 class="card-title">🔥 24h Price Change Heatmap (Real-time)</h3>
+                <div class="chart-container">
+                    <img id="heatmapChart" src="" alt="Price Change Heatmap" style="width: 100%; height: 100%; object-fit: contain; display: none;">
+                    <div id="heatmapChartPlaceholder" class="chart-placeholder">Loading heatmap...</div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 12px; margin-top: 10px; text-align: center;">
+                    ✓ Color: <span style="color: #F6465D;">Red (↘)</span> = Price Down | <span style="color: #0ECB81;">Green (↗)</span> = Price Up
+                </p>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-top: 20px;">
+             <div class="card-header" style="padding: 0; margin-bottom: 20px; flex-direction: column; align-items: flex-start; gap: 15px;">
+                <h3 class="card-title" id="coinTrendTitle">📈 Bitcoin Price Trend (Interactive Plotly - Full History)</h3>
+                
+                <div class="coin-selector-container">
+                    <div id="coinSelector">
+                        </div>
+                </div>
+            </div>
+            
+            <div class="chart-container large"> 
+                <div id="loadingPlotlyChart" class="chart-placeholder" style="display: flex;">
+                    <div class="spinner"></div>
+                    <p>Loading interactive chart (Full History)...</p>
+                </div>
+                
+                <div id="plotlyCoinChart" style="width: 100%; height: 100%; position: relative; display: none;">
+                </div>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 12px; margin-top: 10px; text-align: center;">
+                ✓ Chart uses the **FULL DATASET** for historical trend analysis. Use the range slider below the chart to zoom.
+            </p>
+        </div>
+    </div>
+    
+    <div id="metadataModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div id="modal-content-area">
+                <div class="modal-header">
+                    <img id="modal-logo" src="" alt="Coin Logo" class="coin-logo">
+                    <h2 id="modal-name">Bitcoin (BTC)</h2>
+                </div>
+                
+                <div class="modal-details">
+                    <p><strong>Rank:</strong> <span id="modal-rank">#1</span></p>
+                    <p><strong>Website:</strong> <a id="modal-website" href="#" target="_blank"></a></p>
+                </div>
+                
+                <div class="modal-section" id="modal-categories-section">
+                    <strong>Categories</strong> 
+                    <p class="modal-description-text" id="modal-categories">Loading categories...</p>
+                </div>
+                
+                <div class="modal-section">
+                    <strong>Description</strong>
+                    <p class="modal-description-text" id="modal-description-text">Loading coin description...</p>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    <script>
+        const API_BASE = 'http://13.237.195.28:5000';
+        let updateInterval;
+        let activeCoinSymbol = 'BTC'; // Coin đang được chọn để hiển thị biểu đồ
+
+        function formatNumber(num) {
+            const absNum = Math.abs(num);
+            if (absNum >= 1e12) return '$' + (num / 1e12).toFixed(2) + 'T';
+            if (absNum >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
+            if (absNum >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
+            if (absNum >= 1e3) return '$' + (num / 1e3).toFixed(2) + 'K';
+            return '$' + num.toFixed(2);
+        }
+
+        function formatPrice(price) {
+            const fractionalDigits = (price < 1) ? 6 : ((price < 100) ? 4 : 2);
+            return '$' + price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: fractionalDigits});
+        }
+        
+        let customSymbols = [];
+        
+        // Hàm xử lý khi thay đổi coin (Cập nhật Chart và Nút Active)
+        function handleCoinChange(symbol) {
+            activeCoinSymbol = symbol.toUpperCase(); // Cập nhật coin đang active
+            loadInteractivePlotlyChart(activeCoinSymbol); 
+            activateCoinButton(activeCoinSymbol); 
+            // KHÔNG CUỘN TRANG (fix cuộn)
+        }
+
+        // 🎯 HÀM MỚI: Xử lý khi click vào Card (Cập nhật Chart VÀ Hiển thị Modal)
+        function handleCardClick(symbol) {
+            const upperSymbol = symbol.toUpperCase();
+            
+            // 1. Cập nhật biểu đồ chính và nút selector
+            handleCoinChange(upperSymbol); 
+            
+            // 2. Hiển thị modal metadata
+            loadCoinMetadata(upperSymbol); 
+            
+            // KHÔNG CUỘN TRANG (Đã xử lý ở handleCoinChange, không làm gì thêm)
+        }
+
+        // 🎯 HÀM: Tải và hiển thị Metadata trong Modal (ĐÃ BỎ EXPLORER)
+        async function loadCoinMetadata(symbol) {
+            const modal = document.getElementById('metadataModal');
+            const logoEl = document.getElementById('modal-logo');
+            const nameEl = document.getElementById('modal-name');
+            const rankEl = document.getElementById('modal-rank');
+            const websiteEl = document.getElementById('modal-website');
+            const categoriesEl = document.getElementById('modal-categories');
+            const descriptionEl = document.getElementById('modal-description-text');
+            
+            // Đặt trạng thái loading ban đầu
+            logoEl.src = '';
+            nameEl.textContent = `${symbol} (Loading metadata...)`;
+            rankEl.textContent = '...';
+            websiteEl.href = '#';
+            websiteEl.textContent = '...';
+            categoriesEl.textContent = '...';
+            descriptionEl.textContent = 'Loading coin description...';
+            
+            modal.style.display = 'block'; // Hiển thị Modal
+
+            try {
+                const response = await fetch(`${API_BASE}/api/metadata/${symbol}`);
+                const metadata = await response.json();
+
+                if (response.ok) {
+                    // Cập nhật giao diện Modal
+                    logoEl.src = metadata.logo_url || 'https://via.placeholder.com/50/2B3139/EAECEF?text=?';
+                    nameEl.textContent = `${metadata.name} (${metadata.symbol})`;
+                    rankEl.textContent = metadata.market_cap_rank ? `#${Math.round(metadata.market_cap_rank)}` : 'N/A';
+                    
+                    // Website
+                    if (metadata.website) {
+                        websiteEl.href = metadata.website;
+                        try {
+                            websiteEl.textContent = new URL(metadata.website).hostname;
+                        } catch (e) {
+                             websiteEl.textContent = metadata.website;
+                        }
+                    } else {
+                        websiteEl.href = '#';
+                        websiteEl.textContent = 'N/A';
+                    }
+                    
+                    // Categories
+                    categoriesEl.textContent = metadata.categories || 'N/A';
+                    
+                    // SỬA FIX: Sử dụng description_full và hiển thị đầy đủ
+                    const fullDescription = metadata.description_full;
+                    descriptionEl.textContent = fullDescription || 'No detailed description available for this coin.';
+
+                } else {
+                    console.error(`Error loading metadata: ${metadata.error}`);
+                    // Hiển thị thông báo lỗi trên UI Modal
+                    nameEl.textContent = `${symbol} (Metadata Not Found)`;
+                    descriptionEl.textContent = metadata.error || `Could not load metadata for ${symbol}.`;
+                    logoEl.src = '';
+                    rankEl.textContent = 'N/A';
+                    websiteEl.textContent = 'N/A';
+                    categoriesEl.textContent = 'N/A';
+                }
+            } catch (error) {
+                console.error('Fetch metadata failed:', error);
+                nameEl.textContent = `${symbol} (Metadata Error)`;
+                descriptionEl.textContent = 'Failed to connect to metadata service.';
+            }
+        }
+
+        function updateCoinSelector(coins, defaultSymbol = 'BTC') {
+            const selector = document.getElementById('coinSelector');
+            selector.innerHTML = ''; 
+            
+            const topSymbols = coins.slice(0, 5).map(c => c.symbol); 
+            let finalSymbols = new Set();
+            
+            // Symbol đang hoạt động (cho biểu đồ)
+            finalSymbols.add(activeCoinSymbol); 
+            customSymbols.forEach(symbol => finalSymbols.add(symbol));
+            topSymbols.forEach(symbol => finalSymbols.add(symbol));
+            
+            let finalArray = Array.from(finalSymbols).slice(0, 6);
+
+            let buttonHTML = finalArray.map((symbol) => {
+                // Kiểm tra nút active dựa trên activeCoinSymbol
+                const isActive = symbol === activeCoinSymbol ? ' active' : ''; 
+                return `<button class="coin-button${isActive}" data-symbol="${symbol}">${symbol}</button>`;
+            }).join('');
+            
+            selector.innerHTML = buttonHTML;
+
+            document.querySelectorAll('.coin-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const symbol = e.target.dataset.symbol;
+                    
+                    // Thêm/đặt coin được chọn lên đầu customSymbols
+                    customSymbols = customSymbols.filter(s => s !== symbol);
+                    customSymbols.unshift(symbol);
+                    if (customSymbols.length > 5) {
+                        customSymbols = customSymbols.slice(0, 5);
+                    }
+                    
+                    // Cập nhật biểu đồ khi ấn vào nút selector
+                    handleCoinChange(symbol); 
+                });
+            });
+        }
+        
+        function activateCoinButton(symbol) {
+            document.querySelectorAll('.coin-button').forEach(btn => btn.classList.remove('active'));
+            let targetButton = document.querySelector(`.coin-button[data-symbol="${symbol}"]`);
+            
+            if (targetButton) {
+                targetButton.classList.add('active');
+                targetButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
+            } 
+            
+            const titleElement = document.getElementById('coinTrendTitle');
+            if (titleElement) {
+                titleElement.textContent = `📈 ${symbol} Price Trend (Interactive Plotly - Full History)`;
+            }
+        }
+        
+        async function loadInteractivePlotlyChart(coinSymbol) {
+            const chartId = 'plotlyCoinChart';      
+            const loadingId = 'loadingPlotlyChart'; 
+            const titleId = 'coinTrendTitle';
+            
+            const chartElement = document.getElementById(chartId);
+            const loadingElement = document.getElementById(loadingId);
+            const titleElement = document.getElementById(titleId);
+
+            if (loadingElement) {
+                loadingElement.style.display = 'flex'; 
+                loadingElement.innerHTML = `
+                    <div class="spinner"></div>
+                    <p style="color: var(--text-secondary);">Loading full historical chart for ${coinSymbol}...</p>
+                `;
+            }
+            if (chartElement) chartElement.style.display = 'none';    
+            
+            if (titleElement) {
+                titleElement.textContent = `📈 ${coinSymbol} Price Trend (Loading...)`;
+            }
+
+            try {
+                const trendResponse = await fetch(`${API_BASE}/api/charts/trend/interactive/${coinSymbol}`);
+                if (!trendResponse.ok) throw new Error('Network response was not ok');
+                const trendResult = await trendResponse.json();
+
+                if (trendResult.success && trendResult.plot_json) {
+                    
+                    const plotDataObject = JSON.parse(trendResult.plot_json); 
+                    let customLayout = plotDataObject.layout || {};
+                    
+                    customLayout.margin = { 
+                        l: 60, r: 30, b: 30, t: 10, pad: 2
+                    };
+                    
+                    customLayout.autosize = true;
+
+                    customLayout.xaxis = customLayout.xaxis || {};
+                    customLayout.xaxis.autorange = true; 
+                    customLayout.xaxis.automargin = true;
+
+                    if (chartElement) chartElement.innerHTML = ''; 
+
+                    Plotly.newPlot(chartId, plotDataObject.data, customLayout, { 
+                        responsive: true, 
+                        displayModeBar: false 
+                    });
+                    
+                    if (loadingElement) loadingElement.style.display = 'none'; 
+                    if (chartElement) chartElement.style.display = 'block';    
+
+                    const symbol = trendResult.coin;
+                    if (titleElement) {
+                        titleElement.textContent = `📈 ${symbol} Price Trend (Interactive Plotly - Full History)`;
+                    }
+                    
+                } else {
+                    if (loadingElement) {
+                        loadingElement.innerHTML = `<p class="loading">❌ Error: Coin symbol **${coinSymbol}** not found or data missing. (Message: ${trendResult.message || 'Could not load Plotly chart data.'})</p>`;
+                        loadingElement.style.display = 'flex';
+                    }
+                    if (chartElement) chartElement.style.display = 'none';
+                    console.error(`Error loading Plotly chart for ${coinSymbol}:`, trendResult.message);
+                }
+            } catch (error) {
+                if (loadingElement) {
+                    loadingElement.innerHTML = `<p class="loading">❌ API Error: Failed to connect to API or internal server error.</p>`;
+                    loadingElement.style.display = 'flex';
+                }
+                if (chartElement) chartElement.style.display = 'none';
+                console.error('Plotly Chart API error:', error);
+            }
+        }
+        
+        async function loadLiveCoinCard(coinSymbolOrId) {
+            const grid = document.getElementById('cryptoGrid');
+            const existingTopCard = document.querySelector(`.crypto-card:not(.new-search-card)[data-symbol="${coinSymbolOrId.toUpperCase()}"]`);
+            
+            if (existingTopCard) {
+                return { success: true, coin: { symbol: coinSymbolOrId.toUpperCase() } }; 
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/crypto-data/live/${coinSymbolOrId}`);
+                const result = await response.json();
+
+                if (result.success && result.coin) {
+                    const c = result.coin;
+                    
+                    const oldSearchCard = document.querySelector('.new-search-card');
+                    if (oldSearchCard) {
+                         oldSearchCard.remove();
+                    }
+                    
+                    const newCardHTML = `
+                        <div class="crypto-card new-search-card" data-symbol="${c.symbol}">
+                            <div class="crypto-header">
+                                <div>
+                                    <div class="crypto-symbol">${c.symbol}</div>
+                                    <div class="crypto-name">${c.name}</div>
+                                </div>
+                                <div class="crypto-icon" style="background: ${getIconColor(c.symbol)};">${c.symbol.charAt(0)}</div>
+                            </div>
+                            <div class="crypto-price">${formatPrice(c.price)}</div>
+                            <div class="crypto-change ${c.change_24h >= 0 ? 'positive' : 'negative'}">
+                                ${c.change_24h >= 0 ? '↗' : '↘'} ${Math.abs(c.change_24h).toFixed(2)}%
+                            </div>
+                            <div class="crypto-stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">24h High</div>
+                                    <div class="stat-value">${formatPrice(c.high_24h)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">24h Low</div>
+                                    <div class="stat-value">${formatPrice(c.low_24h)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Market Cap</div>
+                                    <div class="stat-value">${formatNumber(c.market_cap)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Volume</div>
+                                    <div class="stat-value">${formatNumber(c.volume_24h)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    grid.insertAdjacentHTML('afterbegin', newCardHTML);
+                    
+                    // 🎯 GẮN SỰ KIỆN CLICK MỚI: Cập nhật Chart VÀ hiển thị Modal
+                    document.querySelector(`.crypto-card[data-symbol="${c.symbol}"]`).addEventListener('click', () => handleCardClick(c.symbol));
+                    
+                    return result;
+                } else {
+                     alert(`Lỗi: Không tìm thấy data live cho coin ${coinSymbolOrId} (${result.message || 'Lỗi API'}).`);
+                     return result;
+                }
+            } catch (error) {
+                console.error('Error loading single coin card:', error);
+                alert(`Lỗi kết nối: Không thể kết nối đến server API.`);
+                return { success: false, message: 'Connection Error' };
+            }
+        }
+
+
+        async function loadMarketData() {
+            try {
+                const response = await fetch(`${API_BASE}/api/crypto-data`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    
+                    const totalActiveCoins = result.data.total_active_coins || result.data.coins.length; 
+                    const coins = result.data.coins.sort((a, b) => b.market_cap - a.market_cap);
+                    
+                    document.getElementById('totalCoins').textContent = totalActiveCoins; 
+                    document.getElementById('lastUpdate').textContent = new Date(result.data.timestamp).toLocaleTimeString('en-US');
+
+                    const grid = document.getElementById('cryptoGrid');
+                    
+                    const searchCard = document.querySelector('.new-search-card');
+                    const searchCardSymbol = searchCard ? searchCard.dataset.symbol : null;
+                    const searchCardHTML = searchCard ? searchCard.outerHTML : '';
+                    
+                    const topCoinsHTML = coins.map(c => `
+                        <div class="crypto-card" data-symbol="${c.symbol}">
+                            <div class="crypto-header">
+                                <div>
+                                    <div class="crypto-symbol">${c.symbol}</div>
+                                    <div class="crypto-name">${c.name}</div>
+                                </div>
+                                <div class="crypto-icon" style="background: ${getIconColor(c.symbol)};">${c.symbol.charAt(0)}</div>
+                            </div>
+                            <div class="crypto-price">${formatPrice(c.price)}</div>
+                            <div class="crypto-change ${c.change_24h >= 0 ? 'positive' : 'negative'}">
+                                ${c.change_24h >= 0 ? '↗' : '↘'} ${Math.abs(c.change_24h).toFixed(2)}%
+                            </div>
+                            <div class="crypto-stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">24h High</div>
+                                    <div class="stat-value">${formatPrice(c.high_24h)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">24h Low</div>
+                                    <div class="stat-value">${formatPrice(c.low_24h)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Market Cap</div>
+                                    <div class="stat-value">${formatNumber(c.market_cap)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Volume</div>
+                                    <div class="stat-value">${formatNumber(c.volume_24h)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    grid.innerHTML = searchCardHTML + topCoinsHTML;
+
+
+                    const activeBtn = document.querySelector('.coin-button.active');
+                    const activeSymbol = activeBtn ? activeBtn.dataset.symbol : 'BTC';
+
+                    // Cập nhật lại thanh chọn coin
+                    updateCoinSelector(coins, activeSymbol);
+                    
+                    // 🎯 GẮN SỰ KIỆN CLICK: Cập nhật Chart VÀ hiển thị Modal
+                    document.querySelectorAll('.crypto-card').forEach(card => {
+                        // Loại bỏ sự kiện cũ nếu có và thêm sự kiện mới
+                        card.removeEventListener('click', handleCardClick); 
+                        card.addEventListener('click', () => {
+                            handleCardClick(card.dataset.symbol); 
+                        });
+                    });
+
+                } else {
+                    document.getElementById('cryptoGrid').innerHTML = `<p class="loading">❌ Error: Could not load live data. Check API response format. (Message: ${result.message || 'N/A'})</p>`;
+                }
+            } catch (error) {
+                console.error('Data error:', error);
+                document.getElementById('cryptoGrid').innerHTML = `<p class="loading">❌ Error: Failed to connect to API server (<strong>${API_BASE}</strong>). <br/> Please check if the server is running.</p>`;
+            }
+        }
+        
+        async function loadGeneralCharts() {
+            const chartMap = {
+                'heatmapChart': '24h Price Change Heatmap',
+                'comparisonChart': 'Market Cap Comparison Chart'
+            };
+
+            for (const id in chartMap) {
+                const chartElement = document.getElementById(id);
+                const placeholderElement = document.getElementById(id + 'Placeholder');
+                chartElement.style.display = 'none';
+                placeholderElement.style.display = 'flex';
+                placeholderElement.textContent = 'Loading chart...';
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/charts/general`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const result = await response.json();
+                
+                if (result.success && result.charts) {
+                    for (const key in chartMap) {
+                        const chartElement = document.getElementById(key);
+                        const placeholderElement = document.getElementById(key + 'Placeholder');
+                        
+                        let chartData;
+                        if (key === 'heatmapChart') chartData = result.charts.price_change_heatmap;
+                        if (key === 'comparisonChart') chartData = result.charts.market_comparison;
+
+                        if(chartData) {
+                            
+                            const img = new Image();
+                            img.src = chartData;
+
+                            await new Promise((resolve, reject) => {
+                                img.onload = () => {
+                                    chartElement.src = img.src;
+                                    resolve();
+                                };
+                                img.onerror = () => {
+                                    reject(new Error("Image load error"));
+                                };
+                            });
+
+                            chartElement.style.display = 'block';
+                            placeholderElement.style.display = 'none';
+                        } else {
+                            placeholderElement.textContent = `${chartMap[key]} data missing in API response.`;
+                        }
+                    }
+                } else {
+                    for (const id in chartMap) {
+                        document.getElementById(id + 'Placeholder').textContent = `❌ Error: ${result.message || 'Could not load general charts'}.`;
+                    }
+                    console.error('General chart loading failed:', result.message);
+                }
+            } catch (error) {
+                for (const id in chartMap) {
+                    document.getElementById(id + 'Placeholder').textContent = '❌ API connection error.';
+                }
+                console.error('General Chart API error:', error);
+            }
+        }
+        
+        function getIconColor(symbol) {
+            switch (symbol) {
+                case 'BTC': return 'linear-gradient(135deg, #F0B90B, #FCD535)';
+                case 'ETH': return 'linear-gradient(135deg, #3861FB, #627EEA)';
+                case 'BNB': return 'linear-gradient(135deg, #F3BA2F, #F0B90B)';
+                case 'SOL': return 'linear-gradient(135deg, #9945FF, #29BFB3)';
+                case 'ADA': return 'linear-gradient(135deg, #2B3139, #0033ad)';
+                case 'XRP': return 'linear-gradient(135deg, #343A40, #00AEE4)';
+                default: return 'linear-gradient(135deg, var(--accent-blue), #5B7CFF)';
+            }
+        }
+
+        function handleSearch() {
+            const input = document.getElementById('coinSearchInput');
+            const rawInput = input.value.trim(); 
+            
+            let searchValue;
+            if (rawInput.includes(' ')) {
+                searchValue = rawInput; 
+            } else if (rawInput.length <= 4) {
+                searchValue = rawInput.toUpperCase();
+            } else {
+                searchValue = rawInput.toLowerCase();
+            }
+            
+            if (searchValue) {
+                // 1. Load và hiển thị Card Live Data
+                loadLiveCoinCard(searchValue).then(result => {
+                    if (result.success) {
+                        const symbolToDisplay = result.coin.symbol; 
+                        
+                        // 2. Tự động thay đổi biểu đồ VÀ hiển thị Modal khi tìm kiếm thành công
+                        handleCardClick(symbolToDisplay);
+                        
+                        // 3. Cần gọi loadMarketData để nó cập nhật lại updateCoinSelector với symbol mới
+                        loadMarketData(); 
+                        
+                        input.value = ''; 
+                    }
+                });
+            }
+        }
+
+
+        // --- INIT & AUTO UPDATE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Gắn sự kiện cho nút Search
+            document.getElementById('searchButton').addEventListener('click', handleSearch);
+            // Gắn sự kiện Enter trong ô input
+            document.getElementById('coinSearchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+            
+            // Logic cho Modal
+            const modal = document.getElementById('metadataModal');
+            const closeBtn = document.querySelector('.close-button');
+
+            // Khi người dùng click vào nút (x), đóng modal
+            closeBtn.onclick = function() {
+                modal.style.display = 'none';
+            }
+
+            // Khi người dùng click bất cứ đâu ngoài modal, đóng modal
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            }
+            
+            // Khởi tạo
+            activeCoinSymbol = 'BTC';
+            updateCoinSelector([], activeCoinSymbol);
+            loadInteractivePlotlyChart(activeCoinSymbol); 
+            loadMarketData();
+            loadGeneralCharts();
+            
+            // Auto update live data every 5 seconds
+            updateInterval = setInterval(loadMarketData, 5000);
+            
+            // Cập nhật general chart 30s 1 lần
+            setInterval(loadGeneralCharts, 30000); 
+        });
+        
+    </script>
+</body>
+</html>
